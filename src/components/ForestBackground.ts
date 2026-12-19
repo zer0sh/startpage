@@ -1,79 +1,37 @@
-function mulberry32(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildMountainPath(width: number, height: number, baseY: number, seed: number): string {
-  const rand = mulberry32(seed);
-  const points: string[] = [`M 0 ${height}`, `L 0 ${baseY}`];
-  const step = 45;
-
-  let y = baseY;
-  for (let x = 0; x <= width + step; x += step) {
-    const wave =
-      Math.sin(x * 0.004 + seed) * 28 +
-      Math.cos(x * 0.011 + seed * 2) * 16 +
-      (rand() - 0.5) * 18;
-    y = Math.max(25, Math.min(height - 40, baseY + wave));
-    points.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
-  }
-
-  points.push(`L ${width} ${height}`, 'Z');
-  return points.join(' ');
-}
-
-function buildPineRidgePath(
+function buildSmoothMountainPath(
   width: number,
   height: number,
   baseY: number,
-  treeHeightMin: number,
-  treeHeightMax: number,
-  treeWidth: number,
-  seed: number,
+  amplitudeA: number,
+  amplitudeB: number,
+  freqA: number,
+  freqB: number,
+  phase: number,
 ): string {
-  const rand = mulberry32(seed);
-  const points: string[] = [`M 0 ${height}`, `L 0 ${baseY}`];
+  const points: { x: number; y: number }[] = [];
+  const step = 120;
 
-  let x = -10;
-  while (x < width + 20) {
-    const w = treeWidth * (0.72 + rand() * 0.6);
-    const h = treeHeightMin + rand() * (treeHeightMax - treeHeightMin);
-    const ridgeWave = Math.sin(x * 0.0035 + seed) * 24 + Math.cos(x * 0.009) * 12;
-    const valleyY = baseY + ridgeWave;
-    const peakY = Math.max(12, valleyY - h);
-    const peakX = x + w * 0.5;
-    const rightX = x + w;
-
-    // Slight jagged pine branch notches on left and right slopes
-    const notch1X = x + w * 0.22;
-    const notch1Y = valleyY - h * 0.42;
-    const notch2X = x + w * 0.28;
-    const notch2Y = valleyY - h * 0.36;
-
-    const notch3X = x + w * 0.72;
-    const notch3Y = valleyY - h * 0.38;
-    const notch4X = x + w * 0.78;
-    const notch4Y = valleyY - h * 0.45;
-
-    points.push(`L ${x.toFixed(1)} ${valleyY.toFixed(1)}`);
-    points.push(`L ${notch1X.toFixed(1)} ${notch1Y.toFixed(1)}`);
-    points.push(`L ${notch2X.toFixed(1)} ${notch2Y.toFixed(1)}`);
-    points.push(`L ${peakX.toFixed(1)} ${peakY.toFixed(1)}`);
-    points.push(`L ${notch3X.toFixed(1)} ${notch3Y.toFixed(1)}`);
-    points.push(`L ${notch4X.toFixed(1)} ${notch4Y.toFixed(1)}`);
-    points.push(`L ${rightX.toFixed(1)} ${(valleyY + (rand() - 0.5) * 6).toFixed(1)}`);
-
-    x += w * (0.62 + rand() * 0.25);
+  for (let x = -step; x <= width + step * 2; x += step) {
+    const y =
+      baseY +
+      Math.sin(x * freqA + phase) * amplitudeA +
+      Math.cos(x * freqB + phase * 1.7) * amplitudeB;
+    points.push({ x, y: Math.max(24, Math.min(height - 30, y)) });
   }
 
-  points.push(`L ${width + 20} ${height}`, 'Z');
-  return points.join(' ');
+  const d: string[] = [`M 0 ${height}`, `L ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`];
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const curr = points[i];
+    const next = points[i + 1];
+    const midX = (curr.x + next.x) / 2;
+    const midY = (curr.y + next.y) / 2;
+    d.push(`Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`);
+  }
+
+  const last = points[points.length - 1];
+  d.push(`L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`, `L ${width} ${height}`, 'Z');
+  return d.join(' ');
 }
 
 export class ForestBackground {
@@ -107,27 +65,27 @@ export class ForestBackground {
     const layerConfigs = [
       {
         className: 'forest-layer forest-layer-1',
-        d: buildMountainPath(W, H, 130, 101),
+        d: buildSmoothMountainPath(W, H, 140, 48, 24, 0.0028, 0.0062, 0.4),
         depth: 0.4,
       },
       {
         className: 'forest-layer forest-layer-2',
-        d: buildPineRidgePath(W, H, 190, 42, 85, 34, 202),
+        d: buildSmoothMountainPath(W, H, 210, 44, 22, 0.0034, 0.0074, 1.9),
         depth: 0.8,
       },
       {
         className: 'forest-layer forest-layer-3',
-        d: buildPineRidgePath(W, H, 265, 48, 92, 36, 303),
+        d: buildSmoothMountainPath(W, H, 285, 40, 18, 0.0031, 0.0068, 3.5),
         depth: 1.3,
       },
       {
         className: 'forest-layer forest-layer-4',
-        d: buildPineRidgePath(W, H, 345, 52, 96, 38, 404),
+        d: buildSmoothMountainPath(W, H, 360, 34, 16, 0.0038, 0.0081, 5.1),
         depth: 1.9,
       },
       {
         className: 'forest-layer forest-layer-5',
-        d: buildPineRidgePath(W, H, 430, 56, 104, 42, 505),
+        d: buildSmoothMountainPath(W, H, 435, 28, 14, 0.0032, 0.007, 6.8),
         depth: 2.6,
       },
     ];
