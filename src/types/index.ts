@@ -31,6 +31,13 @@ export interface SearchEngine {
   shortLabel: string;
 }
 
+export type WidgetId = 'calendar' | 'hero' | 'weather' | 'bookmarks';
+
+export interface WidgetOffset {
+  x: number;
+  y: number;
+}
+
 export interface AppSettings {
   theme: ThemeMode;
   use24Hour: boolean;
@@ -39,6 +46,7 @@ export interface AppSettings {
   openInNewTab: boolean;
   showPrompt: boolean;
   parallaxEnabled: boolean;
+  widgetOffsets: Record<WidgetId, WidgetOffset>;
 }
 
 export interface StartpageState {

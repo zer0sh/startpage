@@ -4,6 +4,8 @@ import type {
   BookmarkGroup,
   SearchEngine,
   StartpageState,
+  WidgetId,
+  WidgetOffset,
 } from '../types';
 
 const STORAGE_KEY = 'hypr_startpage_v1';
@@ -53,6 +55,13 @@ export const SEARCH_ENGINES: SearchEngine[] = [
   },
 ];
 
+export const DEFAULT_WIDGET_OFFSETS: Record<WidgetId, WidgetOffset> = {
+  calendar: { x: 0, y: 0 },
+  hero: { x: 0, y: 0 },
+  weather: { x: 0, y: 0 },
+  bookmarks: { x: 0, y: 0 },
+};
+
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   use24Hour: true,
@@ -61,6 +70,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   openInNewTab: false,
   showPrompt: true,
   parallaxEnabled: true,
+  widgetOffsets: structuredClone(DEFAULT_WIDGET_OFFSETS),
 };
 
 const DEFAULT_GROUPS: BookmarkGroup[] = [
@@ -186,7 +196,14 @@ class Store {
         bookmarks: Array.isArray(parsed.bookmarks)
           ? parsed.bookmarks
           : structuredClone(DEFAULT_BOOKMARKS),
-        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+        settings: {
+          ...DEFAULT_SETTINGS,
+          ...(parsed.settings ?? {}),
+          widgetOffsets: {
+            ...DEFAULT_WIDGET_OFFSETS,
+            ...(parsed.settings?.widgetOffsets ?? {}),
+          },
+        },
       };
     } catch {
       return createDefaultState();
@@ -218,6 +235,19 @@ class Store {
 
   updateSettings(patch: Partial<AppSettings>): void {
     this.state.settings = { ...this.state.settings, ...patch };
+    this.save();
+  }
+
+  setWidgetOffset(id: WidgetId, offset: WidgetOffset): void {
+    this.state.settings.widgetOffsets = {
+      ...this.state.settings.widgetOffsets,
+      [id]: offset,
+    };
+    this.save();
+  }
+
+  resetWidgetOffsets(): void {
+    this.state.settings.widgetOffsets = structuredClone(DEFAULT_WIDGET_OFFSETS);
     this.save();
   }
 
@@ -352,7 +382,14 @@ class Store {
       this.state = {
         groups: parsed.groups,
         bookmarks: parsed.bookmarks,
-        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+        settings: {
+          ...DEFAULT_SETTINGS,
+          ...(parsed.settings ?? {}),
+          widgetOffsets: {
+            ...DEFAULT_WIDGET_OFFSETS,
+            ...(parsed.settings?.widgetOffsets ?? {}),
+          },
+        },
       };
       this.save();
       return true;

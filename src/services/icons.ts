@@ -215,6 +215,7 @@ export const UI_ICONS = {
   Download,
   Upload,
   Folder,
+  LayoutGrid,
 } as const;
 
 export function createSvgIcon(node: IconNode, size = 18, className = ''): SVGElement {

@@ -4,6 +4,7 @@ import { BookmarksDock } from './components/BookmarksDock';
 import { CalendarWidget } from './components/CalendarWidget';
 import { ClockHero } from './components/ClockHero';
 import { ForestBackground } from './components/ForestBackground';
+import { LayoutEditor } from './components/LayoutEditor';
 import { SearchSpotlight } from './components/SearchSpotlight';
 import { SettingsModal } from './components/SettingsModal';
 import { WeatherWidget } from './components/WeatherWidget';
@@ -54,21 +55,45 @@ function bootstrap(): void {
   const settingsModal = new SettingsModal();
   new BookmarksDock(shell, bookmarkModal);
 
-  // Floating Settings Button
+  // Floating Action Buttons (Edit Layout + Settings)
+  const fabStack = document.createElement('div');
+  fabStack.className = 'fab-stack';
+
+  const layoutBtn = document.createElement('button');
+  layoutBtn.type = 'button';
+  layoutBtn.className = 'fab-btn';
+  layoutBtn.title = 'Edit Layout (Move widgets)';
+  layoutBtn.setAttribute('aria-label', 'Edit layout');
+  layoutBtn.appendChild(createSvgIcon(UI_ICONS.LayoutGrid, 18));
+
   const settingsBtn = document.createElement('button');
   settingsBtn.type = 'button';
-  settingsBtn.className = 'settings-fab';
+  settingsBtn.className = 'fab-btn settings-fab-btn';
   settingsBtn.title = 'Settings';
   settingsBtn.setAttribute('aria-label', 'Open settings');
   settingsBtn.appendChild(createSvgIcon(UI_ICONS.Settings, 18));
   settingsBtn.addEventListener('click', () => settingsModal.open());
-  document.body.appendChild(settingsBtn);
+
+  fabStack.append(layoutBtn, settingsBtn);
+  document.body.appendChild(fabStack);
+
+  // Layout Editor for moving widgets
+  const layoutEditor = new LayoutEditor(layoutBtn);
+  const calendarEl = topBar.querySelector('.calendar-widget') as HTMLElement | null;
+  const weatherEl = topBar.querySelector('.weather-widget') as HTMLElement | null;
+  const bookmarksEl = shell.querySelector('.bookmarks-dock') as HTMLElement | null;
+
+  if (calendarEl) layoutEditor.register('calendar', 'Calendar', calendarEl);
+  layoutEditor.register('hero', 'Clock & Search', heroColumn);
+  if (weatherEl) layoutEditor.register('weather', 'Weather', weatherEl);
+  if (bookmarksEl) layoutEditor.register('bookmarks', 'Bookmarks', bookmarksEl);
 
   const syncSettings = () => {
     const { settings } = store.getState();
     applyTheme(settings.theme);
     clockHero.configure(settings.use24Hour, settings.showPrompt);
     forestBg.setParallax(settings.parallaxEnabled);
+    layoutEditor.applyOffsets();
     void weatherWidget.load(settings.weatherCity);
   };
 
