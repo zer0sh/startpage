@@ -832,6 +832,17 @@ select {
 }
 
 /* Layout Edit Mode */
+body.is-layout-editing::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--accent) 1.3px, transparent 1.3px);
+  background-size: 24px 24px;
+  opacity: 0.28;
+}
+
 .movable-widget {
   position: relative;
   will-change: transform;
@@ -1145,6 +1156,25 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.range-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.range-value {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.range-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .settings-city-row {

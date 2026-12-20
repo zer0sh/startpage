@@ -75,6 +75,33 @@ export class SettingsModal {
     });
     themeGroup.append(themeLabel, themeTabs);
 
+    // Clock size slider
+    const sizeGroup = document.createElement('div');
+    sizeGroup.className = 'settings-section';
+    const sizeHeader = document.createElement('div');
+    sizeHeader.className = 'range-header';
+    const sizeLabel = document.createElement('span');
+    sizeLabel.className = 'form-label';
+    sizeLabel.textContent = 'Clock Font Size';
+    const sizeValue = document.createElement('span');
+    sizeValue.className = 'range-value';
+    sizeValue.textContent = `${settings.clockSize}px`;
+    sizeHeader.append(sizeLabel, sizeValue);
+
+    const sizeInput = document.createElement('input');
+    sizeInput.type = 'range';
+    sizeInput.className = 'range-slider';
+    sizeInput.min = '56';
+    sizeInput.max = '160';
+    sizeInput.step = '2';
+    sizeInput.value = String(settings.clockSize);
+    sizeInput.addEventListener('input', () => {
+      const nextSize = Number(sizeInput.value);
+      sizeValue.textContent = `${nextSize}px`;
+      store.updateSettings({ clockSize: nextSize });
+    });
+    sizeGroup.append(sizeHeader, sizeInput);
+
     // City input
     const cityWrap = document.createElement('label');
     cityWrap.className = 'form-field';
@@ -174,7 +201,7 @@ export class SettingsModal {
     backupRow.append(exportBtn, importBtn, fileInput, resetBtn);
     backupSection.append(backupLabel, backupRow);
 
-    body.append(themeGroup, cityWrap, toggles, backupSection);
+    body.append(themeGroup, sizeGroup, cityWrap, toggles, backupSection);
     card.append(header, body);
 
     this.overlay.innerHTML = '';

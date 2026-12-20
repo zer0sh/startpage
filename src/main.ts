@@ -91,7 +91,7 @@ function bootstrap(): void {
   const syncSettings = () => {
     const { settings } = store.getState();
     applyTheme(settings.theme);
-    clockHero.configure(settings.use24Hour, settings.showPrompt);
+    clockHero.configure(settings.use24Hour, settings.showPrompt, settings.clockSize);
     forestBg.setParallax(settings.parallaxEnabled);
     layoutEditor.applyOffsets();
     void weatherWidget.load(settings.weatherCity);

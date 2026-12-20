@@ -1,5 +1,6 @@
 export class ClockHero {
   private el: HTMLElement;
+  private clockDisplayEl: HTMLElement;
   private hoursEl: HTMLElement;
   private minsEl: HTMLElement;
   private barFillEl: HTMLElement;
@@ -14,8 +15,8 @@ export class ClockHero {
     this.el.className = 'clock-hero';
     this.el.setAttribute('aria-label', 'Clock and day progress');
 
-    const clockDisplay = document.createElement('div');
-    clockDisplay.className = 'clock-display';
+    this.clockDisplayEl = document.createElement('div');
+    this.clockDisplayEl.className = 'clock-display';
 
     this.hoursEl = document.createElement('span');
     const dotEl = document.createElement('span');
@@ -23,7 +24,7 @@ export class ClockHero {
     dotEl.textContent = '•';
     this.minsEl = document.createElement('span');
 
-    clockDisplay.append(this.hoursEl, dotEl, this.minsEl);
+    this.clockDisplayEl.append(this.hoursEl, dotEl, this.minsEl);
 
     const progressWrap = document.createElement('div');
     progressWrap.className = 'day-progress-wrap';
@@ -42,16 +43,17 @@ export class ClockHero {
     this.promptEl = document.createElement('p');
     this.promptEl.className = 'clock-prompt';
 
-    this.el.append(clockDisplay, progressWrap, this.promptEl);
+    this.el.append(this.clockDisplayEl, progressWrap, this.promptEl);
     parent.appendChild(this.el);
 
     this.update();
     this.timerId = window.setInterval(() => this.update(), 1000);
   }
 
-  configure(use24Hour: boolean, showPrompt: boolean): void {
+  configure(use24Hour: boolean, showPrompt: boolean, clockSize: number): void {
     this.use24Hour = use24Hour;
     this.showPrompt = showPrompt;
+    this.clockDisplayEl.style.fontSize = `clamp(3rem, ${Math.round(clockSize * 0.1)}vw, ${clockSize}px)`;
     this.promptEl.style.display = showPrompt ? '' : 'none';
     this.update();
   }

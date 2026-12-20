@@ -41,6 +41,7 @@ export interface WidgetOffset {
 export interface AppSettings {
   theme: ThemeMode;
   use24Hour: boolean;
+  clockSize: number;
   weatherCity: string;
   searchEngineId: string;
   openInNewTab: boolean;
