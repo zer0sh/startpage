@@ -1177,6 +1177,69 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
   cursor: pointer;
 }
 
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-auto-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.color-auto-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), border-color 0.15s;
+}
+
+.color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.color-swatch.is-active {
+  border-color: var(--text);
+  transform: scale(1.1);
+}
+
+.color-picker-input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.color-picker-input::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+
+.color-picker-input::-webkit-color-swatch {
+  border: none;
+  border-radius: var(--radius-pill);
+}
+
 .settings-city-row {
   display: flex;
   gap: 8px;

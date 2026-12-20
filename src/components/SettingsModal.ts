@@ -2,6 +2,15 @@ import { UI_ICONS, createSvgIcon } from '../services/icons';
 import { store } from '../services/storage';
 import type { ThemeMode } from '../types';
 
+const COLOR_PRESETS: { name: string; hex: string }[] = [
+  { name: 'Ocean Teal', hex: '#0b4c6f' },
+  { name: 'Hypr Cyan', hex: '#3fa5dc' },
+  { name: 'Lavender', hex: '#a196bc' },
+  { name: 'Emerald', hex: '#2ea07b' },
+  { name: 'Coral', hex: '#e06c75' },
+  { name: 'Amber', hex: '#d99b38' },
+];
+
 export class SettingsModal {
   private overlay: HTMLElement;
 
@@ -74,6 +83,62 @@ export class SettingsModal {
       themeTabs.appendChild(btn);
     });
     themeGroup.append(themeLabel, themeTabs);
+
+    // Accent color presets + custom color picker
+    const colorGroup = document.createElement('div');
+    colorGroup.className = 'settings-section';
+    const colorHeader = document.createElement('div');
+    colorHeader.className = 'range-header';
+    const colorLabel = document.createElement('span');
+    colorLabel.className = 'form-label';
+    colorLabel.textContent = 'Accent Color';
+
+    const colorHex = document.createElement('span');
+    colorHex.className = 'range-value';
+    colorHex.textContent = settings.accentColor ? settings.accentColor.toUpperCase() : 'Auto';
+    colorHeader.append(colorLabel, colorHex);
+
+    const swatchRow = document.createElement('div');
+    swatchRow.className = 'color-swatches';
+
+    const autoBtn = document.createElement('button');
+    autoBtn.type = 'button';
+    autoBtn.className = !settings.accentColor ? 'color-auto-btn is-active' : 'color-auto-btn';
+    autoBtn.textContent = 'Auto';
+    autoBtn.title = 'Use theme default accent';
+    autoBtn.addEventListener('click', () => {
+      store.updateSettings({ accentColor: '' });
+      this.render();
+    });
+    swatchRow.appendChild(autoBtn);
+
+    COLOR_PRESETS.forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
+      btn.className = isSelected ? 'color-swatch is-active' : 'color-swatch';
+      btn.style.backgroundColor = preset.hex;
+      btn.title = preset.name;
+      btn.setAttribute('aria-label', preset.name);
+      btn.addEventListener('click', () => {
+        store.updateSettings({ accentColor: preset.hex });
+        this.render();
+      });
+      swatchRow.appendChild(btn);
+    });
+
+    const colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.className = 'color-picker-input';
+    colorInput.title = 'Custom color';
+    colorInput.value = settings.accentColor || '#3fa5dc';
+    colorInput.addEventListener('input', () => {
+      colorHex.textContent = colorInput.value.toUpperCase();
+      store.updateSettings({ accentColor: colorInput.value });
+    });
+    swatchRow.appendChild(colorInput);
+
+    colorGroup.append(colorHeader, swatchRow);
 
     // Clock size slider
     const sizeGroup = document.createElement('div');
@@ -201,7 +266,7 @@ export class SettingsModal {
     backupRow.append(exportBtn, importBtn, fileInput, resetBtn);
     backupSection.append(backupLabel, backupRow);
 
-    body.append(themeGroup, sizeGroup, cityWrap, toggles, backupSection);
+    body.append(themeGroup, colorGroup, sizeGroup, cityWrap, toggles, backupSection);
     card.append(header, body);
 
     this.overlay.innerHTML = '';

@@ -22,6 +22,25 @@ function applyTheme(mode: ThemeMode): void {
   document.documentElement.dataset.theme = resolved;
 }
 
+function applyAccentColor(hex: string): void {
+  const rootStyle = document.documentElement.style;
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) {
+    rootStyle.removeProperty('--accent');
+    rootStyle.removeProperty('--accent-soft');
+    rootStyle.removeProperty('--accent-fg');
+    return;
+  }
+
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+  rootStyle.setProperty('--accent', hex);
+  rootStyle.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
+  rootStyle.setProperty('--accent-fg', luminance > 0.62 ? '#0b141a' : '#ffffff');
+}
+
 function bootstrap(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -91,6 +110,7 @@ function bootstrap(): void {
   const syncSettings = () => {
     const { settings } = store.getState();
     applyTheme(settings.theme);
+    applyAccentColor(settings.accentColor);
     clockHero.configure(settings.use24Hour, settings.showPrompt, settings.clockSize);
     forestBg.setParallax(settings.parallaxEnabled);
     layoutEditor.applyOffsets();

@@ -40,6 +40,7 @@ export interface WidgetOffset {
 
 export interface AppSettings {
   theme: ThemeMode;
+  accentColor: string;
   use24Hour: boolean;
   clockSize: number;
   weatherCity: string;

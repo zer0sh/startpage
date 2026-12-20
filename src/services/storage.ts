@@ -64,6 +64,7 @@ export const DEFAULT_WIDGET_OFFSETS: Record<WidgetId, WidgetOffset> = {
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
+  accentColor: '',
   use24Hour: true,
   clockSize: 96,
   weatherCity: 'Bogota',
