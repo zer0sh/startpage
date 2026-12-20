@@ -1,6 +1,7 @@
+import { pullFromGist, pushToGist } from '../services/gistSync';
 import { UI_ICONS, createSvgIcon } from '../services/icons';
 import { store } from '../services/storage';
-import type { ThemeMode } from '../types';
+import type { BackgroundStyle, FontPreset, ThemeMode } from '../types';
 
 const COLOR_PRESETS: { name: string; hex: string }[] = [
   { name: 'Ocean Teal', hex: '#0b4c6f' },
@@ -140,6 +141,79 @@ export class SettingsModal {
 
     colorGroup.append(colorHeader, swatchRow);
 
+    // Font preset selector
+    const fontGroup = document.createElement('div');
+    fontGroup.className = 'settings-section';
+    const fontLabel = document.createElement('span');
+    fontLabel.className = 'form-label';
+    fontLabel.textContent = 'Typography';
+    const fontTabs = document.createElement('div');
+    fontTabs.className = 'segmented-tabs';
+    const fonts: { id: FontPreset; label: string }[] = [
+      { id: 'rounded', label: 'Rounded' },
+      { id: 'geometric', label: 'Geometric' },
+      { id: 'mono', label: 'Mono' },
+    ];
+    fonts.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = settings.fontPreset === f.id ? 'is-active' : '';
+      btn.textContent = f.label;
+      btn.addEventListener('click', () => {
+        store.updateSettings({ fontPreset: f.id });
+        this.render();
+      });
+      fontTabs.appendChild(btn);
+    });
+    fontGroup.append(fontLabel, fontTabs);
+
+    // Background style selector
+    const bgGroup = document.createElement('div');
+    bgGroup.className = 'settings-section';
+    const bgLabel = document.createElement('span');
+    bgLabel.className = 'form-label';
+    bgLabel.textContent = 'Background';
+    const bgTabs = document.createElement('div');
+    bgTabs.className = 'segmented-tabs segmented-tabs-wrap';
+    const bgStyles: { id: BackgroundStyle; label: string }[] = [
+      { id: 'mountains', label: 'Mountains' },
+      { id: 'starry', label: 'Starry Night' },
+      { id: 'gradient', label: 'Gradient' },
+      { id: 'clean', label: 'Clean' },
+      { id: 'wallpaper', label: 'Wallpaper' },
+    ];
+    bgStyles.forEach((bg) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = settings.backgroundStyle === bg.id ? 'is-active' : '';
+      btn.textContent = bg.label;
+      btn.addEventListener('click', () => {
+        store.updateSettings({ backgroundStyle: bg.id });
+        this.render();
+      });
+      bgTabs.appendChild(btn);
+    });
+    bgGroup.append(bgLabel, bgTabs);
+
+    if (settings.backgroundStyle === 'wallpaper') {
+      const wpRow = document.createElement('div');
+      wpRow.className = 'settings-city-row';
+      const wpInput = document.createElement('input');
+      wpInput.type = 'url';
+      wpInput.className = 'icon-custom-url-input';
+      wpInput.placeholder = 'https://example.com/wallpaper.jpg';
+      wpInput.value = settings.wallpaperUrl;
+      const wpSave = document.createElement('button');
+      wpSave.type = 'button';
+      wpSave.className = 'btn btn-primary';
+      wpSave.textContent = 'Set';
+      wpSave.addEventListener('click', () => {
+        store.updateSettings({ wallpaperUrl: wpInput.value.trim() });
+      });
+      wpRow.append(wpInput, wpSave);
+      bgGroup.appendChild(wpRow);
+    }
+
     // Clock size slider
     const sizeGroup = document.createElement('div');
     sizeGroup.className = 'settings-section';
@@ -266,7 +340,109 @@ export class SettingsModal {
     backupRow.append(exportBtn, importBtn, fileInput, resetBtn);
     backupSection.append(backupLabel, backupRow);
 
-    body.append(themeGroup, colorGroup, sizeGroup, cityWrap, toggles, backupSection);
+    // GitHub Gist Sync
+    const gistSection = document.createElement('div');
+    gistSection.className = 'settings-section';
+    const gistLabel = document.createElement('span');
+    gistLabel.className = 'form-label';
+    gistLabel.textContent = 'GitHub Gist Sync (Optional)';
+
+    const tokenInput = document.createElement('input');
+    tokenInput.type = 'password';
+    tokenInput.className = 'icon-custom-url-input';
+    tokenInput.placeholder = 'GitHub Personal Access Token (gist scope)';
+    tokenInput.value = settings.gistSync.token;
+    tokenInput.addEventListener('change', () => {
+      store.updateSettings({
+        gistSync: { ...store.getState().settings.gistSync, token: tokenInput.value.trim() },
+      });
+    });
+
+    const gistIdInput = document.createElement('input');
+    gistIdInput.type = 'text';
+    gistIdInput.className = 'icon-custom-url-input';
+    gistIdInput.placeholder = 'Gist ID (leave empty to create new on Push)';
+    gistIdInput.value = settings.gistSync.gistId;
+    gistIdInput.addEventListener('change', () => {
+      store.updateSettings({
+        gistSync: { ...store.getState().settings.gistSync, gistId: gistIdInput.value.trim() },
+      });
+    });
+
+    const gistActions = document.createElement('div');
+    gistActions.className = 'settings-backup-row';
+
+    const gistStatus = document.createElement('span');
+    gistStatus.className = 'gist-status-text';
+    if (settings.gistSync.lastSyncedAt) {
+      gistStatus.textContent = `Last synced: ${new Date(settings.gistSync.lastSyncedAt).toLocaleString()}`;
+    }
+
+    const pushGistBtn = document.createElement('button');
+    pushGistBtn.type = 'button';
+    pushGistBtn.className = 'btn btn-primary';
+    pushGistBtn.textContent = 'Push to Gist';
+    pushGistBtn.addEventListener('click', async () => {
+      try {
+        gistStatus.textContent = 'Uploading...';
+        const res = await pushToGist(
+          tokenInput.value,
+          gistIdInput.value,
+          store.exportJson(),
+        );
+        gistIdInput.value = res.gistId;
+        store.updateSettings({
+          gistSync: {
+            token: tokenInput.value.trim(),
+            gistId: res.gistId,
+            lastSyncedAt: Date.now(),
+          },
+        });
+        gistStatus.textContent = `Synced to Gist ${res.gistId}`;
+      } catch (err) {
+        gistStatus.textContent = err instanceof Error ? err.message : 'Push failed';
+      }
+    });
+
+    const pullGistBtn = document.createElement('button');
+    pullGistBtn.type = 'button';
+    pullGistBtn.className = 'btn btn-ghost';
+    pullGistBtn.textContent = 'Pull from Gist';
+    pullGistBtn.addEventListener('click', async () => {
+      try {
+        gistStatus.textContent = 'Downloading...';
+        const content = await pullFromGist(tokenInput.value, gistIdInput.value);
+        if (store.importJson(content)) {
+          store.updateSettings({
+            gistSync: {
+              token: tokenInput.value.trim(),
+              gistId: gistIdInput.value.trim(),
+              lastSyncedAt: Date.now(),
+            },
+          });
+          this.render();
+        } else {
+          gistStatus.textContent = 'Invalid backup in Gist.';
+        }
+      } catch (err) {
+        gistStatus.textContent = err instanceof Error ? err.message : 'Pull failed';
+      }
+    });
+
+    gistActions.append(pushGistBtn, pullGistBtn);
+    gistSection.append(gistLabel, tokenInput, gistIdInput, gistActions, gistStatus);
+
+    body.append(
+      themeGroup,
+      colorGroup,
+      fontGroup,
+      bgGroup,
+      sizeGroup,
+      cityWrap,
+      toggles,
+      backupSection,
+      gistSection,
+    );
     card.append(header, body);
 
     this.overlay.innerHTML = '';

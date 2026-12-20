@@ -111,6 +111,42 @@ select {
 .forest-layer-4 path { fill: var(--forest-4); transition: fill 0.35s var(--ease-decel); }
 .forest-layer-5 path { fill: var(--forest-5); transition: fill 0.35s var(--ease-decel); }
 
+.bg-starry-sky {
+  position: absolute;
+  inset: 0;
+  background: #060911;
+}
+
+.starry-layer {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.bg-gradient-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 55%),
+    radial-gradient(circle at 80% 75%, var(--accent-soft), transparent 50%),
+    var(--bg);
+}
+
+.bg-wallpaper-layer {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(12px) brightness(0.75);
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
 /* Main Layout */
 .app-shell {
   position: relative;
@@ -425,6 +461,63 @@ select {
 .search-close-btn:hover {
   background: var(--accent-soft);
   color: var(--text);
+}
+
+/* Hybrid Bookmark Search Results */
+.search-results-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 88vw);
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-solid);
+  border: 1.5px solid var(--surface-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 55;
+}
+
+.search-results-dropdown[hidden] {
+  display: none;
+}
+
+.search-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.search-result-row:hover,
+.search-result-row.is-active {
+  background: var(--accent-soft);
+}
+
+.search-result-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.search-result-url {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
 }
 
 /* Weather Widget */
@@ -1238,6 +1331,20 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
 .color-picker-input::-webkit-color-swatch {
   border: none;
   border-radius: var(--radius-pill);
+}
+
+.segmented-tabs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segmented-tabs-wrap button {
+  flex: 1 1 auto;
+}
+
+.gist-status-text {
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
 .settings-city-row {

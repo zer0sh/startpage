@@ -1,5 +1,15 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type FontPreset = 'rounded' | 'geometric' | 'mono';
+
+export type BackgroundStyle = 'mountains' | 'starry' | 'gradient' | 'clean' | 'wallpaper';
+
+export interface GistSyncConfig {
+  token: string;
+  gistId: string;
+  lastSyncedAt?: number;
+}
+
 export type IconSourceType = 'pack' | 'favicon' | 'url';
 
 export interface BookmarkIcon {
@@ -41,6 +51,9 @@ export interface WidgetOffset {
 export interface AppSettings {
   theme: ThemeMode;
   accentColor: string;
+  fontPreset: FontPreset;
+  backgroundStyle: BackgroundStyle;
+  wallpaperUrl: string;
   use24Hour: boolean;
   clockSize: number;
   weatherCity: string;
@@ -49,6 +62,7 @@ export interface AppSettings {
   showPrompt: boolean;
   parallaxEnabled: boolean;
   widgetOffsets: Record<WidgetId, WidgetOffset>;
+  gistSync: GistSyncConfig;
 }
 
 export interface StartpageState {

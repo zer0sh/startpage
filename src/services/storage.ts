@@ -65,6 +65,9 @@ export const DEFAULT_WIDGET_OFFSETS: Record<WidgetId, WidgetOffset> = {
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   accentColor: '',
+  fontPreset: 'rounded',
+  backgroundStyle: 'mountains',
+  wallpaperUrl: '',
   use24Hour: true,
   clockSize: 96,
   weatherCity: 'Bogota',
@@ -73,6 +76,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   showPrompt: true,
   parallaxEnabled: true,
   widgetOffsets: structuredClone(DEFAULT_WIDGET_OFFSETS),
+  gistSync: { token: '', gistId: '' },
 };
 
 const DEFAULT_GROUPS: BookmarkGroup[] = [
@@ -204,6 +208,11 @@ class Store {
           widgetOffsets: {
             ...DEFAULT_WIDGET_OFFSETS,
             ...(parsed.settings?.widgetOffsets ?? {}),
+          },
+          gistSync: {
+            token: parsed.settings?.gistSync?.token ?? '',
+            gistId: parsed.settings?.gistSync?.gistId ?? '',
+            lastSyncedAt: parsed.settings?.gistSync?.lastSyncedAt,
           },
         },
       };
@@ -390,6 +399,11 @@ class Store {
           widgetOffsets: {
             ...DEFAULT_WIDGET_OFFSETS,
             ...(parsed.settings?.widgetOffsets ?? {}),
+          },
+          gistSync: {
+            token: parsed.settings?.gistSync?.token ?? '',
+            gistId: parsed.settings?.gistSync?.gistId ?? '',
+            lastSyncedAt: parsed.settings?.gistSync?.lastSyncedAt,
           },
         },
       };

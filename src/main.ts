@@ -10,16 +10,31 @@ import { SettingsModal } from './components/SettingsModal';
 import { WeatherWidget } from './components/WeatherWidget';
 import { UI_ICONS, createSvgIcon } from './services/icons';
 import { store } from './services/storage';
-import type { ThemeMode } from './types';
+import type { BackgroundStyle, FontPreset, ThemeMode } from './types';
 
-function applyTheme(mode: ThemeMode): void {
+function applyTheme(mode: ThemeMode, bgStyle: BackgroundStyle): void {
   let resolved: 'light' | 'dark' = 'light';
-  if (mode === 'dark') {
+  if (bgStyle === 'starry' || mode === 'dark') {
     resolved = 'dark';
   } else if (mode === 'system') {
     resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.bgStyle = bgStyle;
+}
+
+function applyFontPreset(preset: FontPreset): void {
+  const rootStyle = document.documentElement.style;
+  if (preset === 'mono') {
+    rootStyle.setProperty('--font-sans', "'JetBrains Mono', monospace");
+    rootStyle.setProperty('--font-display', "'JetBrains Mono', monospace");
+  } else if (preset === 'geometric') {
+    rootStyle.setProperty('--font-sans', "'Plus Jakarta Sans', -apple-system, sans-serif");
+    rootStyle.setProperty('--font-display', "'Plus Jakarta Sans', -apple-system, sans-serif");
+  } else {
+    rootStyle.setProperty('--font-sans', "'Plus Jakarta Sans', -apple-system, sans-serif");
+    rootStyle.setProperty('--font-display', "'Nunito', 'Plus Jakarta Sans', sans-serif");
+  }
 }
 
 function applyAccentColor(hex: string): void {
@@ -109,10 +124,11 @@ function bootstrap(): void {
 
   const syncSettings = () => {
     const { settings } = store.getState();
-    applyTheme(settings.theme);
+    applyTheme(settings.theme, settings.backgroundStyle);
+    applyFontPreset(settings.fontPreset);
     applyAccentColor(settings.accentColor);
     clockHero.configure(settings.use24Hour, settings.showPrompt, settings.clockSize);
-    forestBg.setParallax(settings.parallaxEnabled);
+    forestBg.configure(settings.backgroundStyle, settings.wallpaperUrl, settings.parallaxEnabled);
     layoutEditor.applyOffsets();
     void weatherWidget.load(settings.weatherCity);
   };
@@ -121,8 +137,9 @@ function bootstrap(): void {
   store.subscribe(syncSettings);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (store.getState().settings.theme === 'system') {
-      applyTheme('system');
+    const { theme, backgroundStyle } = store.getState().settings;
+    if (theme === 'system') {
+      applyTheme('system', backgroundStyle);
     }
   });
 }

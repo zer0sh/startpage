@@ -1,5 +1,6 @@
-import { UI_ICONS, createSvgIcon } from '../services/icons';
+import { UI_ICONS, createBookmarkIconElement, createSvgIcon } from '../services/icons';
 import { SEARCH_ENGINES, store } from '../services/storage';
+import type { Bookmark } from '../types';
 
 export class SearchSpotlight {
   private el: HTMLElement;
@@ -7,10 +8,13 @@ export class SearchSpotlight {
   private triggerBtn: HTMLButtonElement;
   private engineBtn: HTMLButtonElement;
   private engineDropdown: HTMLElement;
+  private resultsDropdown: HTMLElement;
   private inputEl: HTMLInputElement;
   private closeBtn: HTMLButtonElement;
   private expanded = false;
   private dropdownOpen = false;
+  private matchedBookmarks: Bookmark[] = [];
+  private activeResultIndex = -1;
 
   constructor(parent: HTMLElement) {
     this.el = document.createElement('div');
@@ -58,8 +62,13 @@ export class SearchSpotlight {
     this.closeBtn.setAttribute('aria-label', 'Close search');
     this.closeBtn.appendChild(createSvgIcon(UI_ICONS.X, 16));
 
+    // Hybrid Bookmark Results Dropdown
+    this.resultsDropdown = document.createElement('div');
+    this.resultsDropdown.className = 'search-results-dropdown';
+    this.resultsDropdown.hidden = true;
+
     this.formEl.append(this.triggerBtn, engineWrap, this.inputEl, this.closeBtn);
-    this.el.appendChild(this.formEl);
+    this.el.append(this.formEl, this.resultsDropdown);
     parent.appendChild(this.el);
 
     this.renderEngines();
@@ -77,7 +86,7 @@ export class SearchSpotlight {
     const label = document.createElement('span');
     label.textContent = active.shortLabel;
     this.engineBtn.append(label, createSvgIcon(UI_ICONS.ChevronDown, 13));
-    this.inputEl.placeholder = `Search with ${active.name}...`;
+    this.inputEl.placeholder = `Search bookmarks or ${active.name}...`;
 
     this.engineDropdown.innerHTML = '';
     SEARCH_ENGINES.forEach((engine) => {
@@ -113,9 +122,69 @@ export class SearchSpotlight {
     this.expanded = false;
     this.dropdownOpen = false;
     this.engineDropdown.hidden = true;
+    this.resultsDropdown.hidden = true;
+    this.matchedBookmarks = [];
+    this.activeResultIndex = -1;
     this.el.classList.remove('is-expanded');
     this.inputEl.value = '';
     this.inputEl.blur();
+  }
+
+  private updateResults(): void {
+    const q = this.inputEl.value.trim().toLowerCase();
+    if (!q) {
+      this.matchedBookmarks = [];
+      this.activeResultIndex = -1;
+      this.resultsDropdown.hidden = true;
+      return;
+    }
+
+    const { bookmarks } = store.getState();
+    this.matchedBookmarks = bookmarks
+      .filter((b) => b.title.toLowerCase().includes(q) || b.url.toLowerCase().includes(q))
+      .slice(0, 5);
+
+    this.activeResultIndex = -1;
+    this.renderResults();
+  }
+
+  private renderResults(): void {
+    if (this.matchedBookmarks.length === 0) {
+      this.resultsDropdown.hidden = true;
+      return;
+    }
+
+    this.resultsDropdown.innerHTML = '';
+    this.matchedBookmarks.forEach((bm, idx) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className =
+        idx === this.activeResultIndex ? 'search-result-row is-active' : 'search-result-row';
+
+      const iconEl = createBookmarkIconElement(bm.icon, bm.url, bm.title, 16);
+      const title = document.createElement('span');
+      title.className = 'search-result-title';
+      title.textContent = bm.title;
+
+      const host = document.createElement('span');
+      host.className = 'search-result-url';
+      host.textContent = bm.url.replace(/^https?:\/\//, '');
+
+      row.append(iconEl, title, host);
+      row.addEventListener('click', () => this.openUrl(bm.url));
+      this.resultsDropdown.appendChild(row);
+    });
+
+    this.resultsDropdown.hidden = false;
+  }
+
+  private openUrl(targetUrl: string): void {
+    const { openInNewTab } = store.getState().settings;
+    if (openInNewTab) {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = targetUrl;
+    }
   }
 
   private bindEvents(): void {
@@ -141,8 +210,33 @@ export class SearchSpotlight {
       this.collapse();
     });
 
+    this.inputEl.addEventListener('input', () => {
+      this.updateResults();
+    });
+
+    this.inputEl.addEventListener('keydown', (e) => {
+      if (this.matchedBookmarks.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.activeResultIndex = (this.activeResultIndex + 1) % this.matchedBookmarks.length;
+        this.renderResults();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.activeResultIndex =
+          this.activeResultIndex <= 0
+            ? this.matchedBookmarks.length - 1
+            : this.activeResultIndex - 1;
+        this.renderResults();
+      }
+    });
+
     this.formEl.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (this.activeResultIndex >= 0 && this.matchedBookmarks[this.activeResultIndex]) {
+        this.openUrl(this.matchedBookmarks[this.activeResultIndex].url);
+        return;
+      }
       this.submitSearch();
     });
 
@@ -150,6 +244,7 @@ export class SearchSpotlight {
       if (!this.el.contains(e.target as Node)) {
         this.dropdownOpen = false;
         this.engineDropdown.hidden = true;
+        this.resultsDropdown.hidden = true;
         if (this.expanded && !this.inputEl.value.trim()) {
           this.collapse();
         }
@@ -182,9 +277,7 @@ export class SearchSpotlight {
     const query = this.inputEl.value.trim();
     if (!query) return;
 
-    const { openInNewTab } = store.getState().settings;
     let targetUrl: string;
-
     if (/^https?:\/\//i.test(query)) {
       targetUrl = query;
     } else if (/^[a-z0-9-]+(\.[a-z]{2,})+(:\d+)?(\/.*)?$/i.test(query)) {
@@ -194,10 +287,6 @@ export class SearchSpotlight {
       targetUrl = engine.urlTemplate.replace('%s', encodeURIComponent(query));
     }
 
-    if (openInNewTab) {
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      window.location.href = targetUrl;
-    }
+    this.openUrl(targetUrl);
   }
 }

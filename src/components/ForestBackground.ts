@@ -1,3 +1,16 @@
+import type { BackgroundStyle } from '../types';
+
+function mulberry32(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function buildSmoothMountainPath(
   width: number,
   height: number,
@@ -36,8 +49,10 @@ function buildSmoothMountainPath(
 
 export class ForestBackground {
   private container: HTMLElement;
-  private layers: SVGElement[] = [];
+  private layers: HTMLElement[] = [];
   private parallaxEnabled = true;
+  private currentStyle: BackgroundStyle = 'mountains';
+  private currentWallpaper = '';
 
   constructor(parent: HTMLElement) {
     this.container = document.createElement('div');
@@ -57,7 +72,37 @@ export class ForestBackground {
     }
   }
 
+  configure(style: BackgroundStyle, wallpaperUrl: string, parallaxEnabled: boolean): void {
+    this.setParallax(parallaxEnabled);
+    if (style === this.currentStyle && wallpaperUrl === this.currentWallpaper) return;
+    this.currentStyle = style;
+    this.currentWallpaper = wallpaperUrl;
+    this.render();
+  }
+
   private render(): void {
+    this.container.innerHTML = '';
+    this.layers = [];
+    this.container.dataset.bgStyle = this.currentStyle;
+
+    if (this.currentStyle === 'mountains') {
+      this.renderMountains();
+    } else if (this.currentStyle === 'starry') {
+      this.renderStarryNight();
+    } else if (this.currentStyle === 'gradient') {
+      const grad = document.createElement('div');
+      grad.className = 'bg-gradient-layer';
+      this.container.appendChild(grad);
+    } else if (this.currentStyle === 'wallpaper' && this.currentWallpaper.trim()) {
+      const wp = document.createElement('div');
+      wp.className = 'bg-wallpaper-layer';
+      wp.style.backgroundImage = `url("${this.currentWallpaper.trim()}")`;
+      this.layers.push(wp);
+      this.container.appendChild(wp);
+    }
+  }
+
+  private renderMountains(): void {
     const W = 1920;
     const H = 560;
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -101,7 +146,50 @@ export class ForestBackground {
       path.setAttribute('d', cfg.d);
       svg.appendChild(path);
 
-      this.layers.push(svg);
+      this.layers.push(svg as unknown as HTMLElement);
+      this.container.appendChild(svg);
+    });
+  }
+
+  private renderStarryNight(): void {
+    const W = 1920;
+    const H = 1080;
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    const sky = document.createElement('div');
+    sky.className = 'bg-starry-sky';
+    this.container.appendChild(sky);
+
+    const starLayers = [
+      { count: 140, minR: 0.7, maxR: 1.3, minOp: 0.25, maxOp: 0.6, depth: 0.5, seed: 701 },
+      { count: 80, minR: 1.1, maxR: 1.8, minOp: 0.45, maxOp: 0.85, depth: 1.2, seed: 802 },
+      { count: 35, minR: 1.6, maxR: 2.4, minOp: 0.7, maxOp: 1.0, depth: 2.2, seed: 903 },
+    ];
+
+    starLayers.forEach((cfg) => {
+      const rand = mulberry32(cfg.seed);
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      svg.setAttribute('class', 'starry-layer');
+      svg.dataset.depth = String(cfg.depth);
+
+      for (let i = 0; i < cfg.count; i++) {
+        const circle = document.createElementNS(svgNS, 'circle');
+        const cx = (rand() * W).toFixed(1);
+        const cy = (rand() * H).toFixed(1);
+        const r = (cfg.minR + rand() * (cfg.maxR - cfg.minR)).toFixed(2);
+        const op = (cfg.minOp + rand() * (cfg.maxOp - cfg.minOp)).toFixed(2);
+
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', '#ffffff');
+        circle.setAttribute('opacity', op);
+        svg.appendChild(circle);
+      }
+
+      this.layers.push(svg as unknown as HTMLElement);
       this.container.appendChild(svg);
     });
   }
