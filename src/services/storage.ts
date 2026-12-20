@@ -57,20 +57,20 @@ export const SEARCH_ENGINES: SearchEngine[] = [
 
 export const DEFAULT_WIDGET_OFFSETS: Record<WidgetId, WidgetOffset> = {
   calendar: { x: 0, y: 0 },
-  hero: { x: 0, y: 0 },
+  hero: { x: 0, y: 64 },
   weather: { x: 0, y: 0 },
-  bookmarks: { x: 0, y: 0 },
+  bookmarks: { x: 0, y: -72 },
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'light',
+  theme: 'dark',
   accentColor: '',
   fontPreset: 'rounded',
-  backgroundStyle: 'mountains',
+  backgroundStyle: 'starry',
   wallpaperUrl: '',
   use24Hour: true,
-  clockSize: 96,
-  weatherCity: 'Bogota',
+  clockSize: 160,
+  weatherCity: 'Tulua',
   searchEngineId: 'google',
   openInNewTab: false,
   showPrompt: true,
