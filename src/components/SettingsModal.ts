@@ -91,9 +91,9 @@ export class SettingsModal {
     const sizeInput = document.createElement('input');
     sizeInput.type = 'range';
     sizeInput.className = 'range-slider';
-    sizeInput.min = '56';
-    sizeInput.max = '160';
-    sizeInput.step = '2';
+    sizeInput.min = '96';
+    sizeInput.max = '480';
+    sizeInput.step = '4';
     sizeInput.value = String(settings.clockSize);
     sizeInput.addEventListener('input', () => {
       const nextSize = Number(sizeInput.value);
