@@ -3,10 +3,31 @@ import type { WeatherData, WeatherForecastDay } from '../types';
 const WEATHER_CACHE_KEY = 'hypr_startpage_weather_v1';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-interface GeocodingResult {
+export interface CityOption {
   name: string;
+  country?: string;
+  admin1?: string;
   latitude: number;
   longitude: number;
+}
+
+interface GeocodingResult {
+  name: string;
+  country?: string;
+  admin1?: string;
+  latitude: number;
+  longitude: number;
+}
+
+export async function searchCities(query: string): Promise<CityOption[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const res = await fetch(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`,
+  );
+  if (!res.ok) return [];
+  const data = (await res.json()) as { results?: GeocodingResult[] };
+  return data.results ?? [];
 }
 
 export function describeWeatherCode(code: number): {

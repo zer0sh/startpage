@@ -1,6 +1,7 @@
 import { pullFromGist, pushToGist } from '../services/gistSync';
 import { UI_ICONS, createSvgIcon } from '../services/icons';
 import { store } from '../services/storage';
+import { searchCities } from '../services/weather';
 import type { BackgroundStyle, FontPreset, ThemeMode } from '../types';
 
 const COLOR_PRESETS: { name: string; hex: string }[] = [
@@ -241,27 +242,68 @@ export class SettingsModal {
     });
     sizeGroup.append(sizeHeader, sizeInput);
 
-    // City input
-    const cityWrap = document.createElement('label');
-    cityWrap.className = 'form-field';
+    // City input with live available results
+    const cityWrap = document.createElement('div');
+    cityWrap.className = 'form-field city-autocomplete-wrap';
     const cityLabel = document.createElement('span');
     cityLabel.textContent = 'Weather City';
-    const cityRow = document.createElement('div');
-    cityRow.className = 'settings-city-row';
+
     const cityInput = document.createElement('input');
     cityInput.type = 'text';
     cityInput.value = settings.weatherCity;
-    cityInput.placeholder = 'e.g. Bogota, Madrid, Tokyo...';
-    const citySaveBtn = document.createElement('button');
-    citySaveBtn.type = 'button';
-    citySaveBtn.className = 'btn btn-primary';
-    citySaveBtn.textContent = 'Apply';
-    citySaveBtn.addEventListener('click', () => {
-      const next = cityInput.value.trim();
-      if (next) store.updateSettings({ weatherCity: next });
+    cityInput.placeholder = 'Search city (e.g. Bogota, Tulua, Madrid)...';
+    cityInput.autocomplete = 'off';
+
+    const cityDropdown = document.createElement('div');
+    cityDropdown.className = 'city-suggestions';
+    cityDropdown.hidden = true;
+
+    let cityDebounce = 0;
+    cityInput.addEventListener('input', () => {
+      clearTimeout(cityDebounce);
+      const q = cityInput.value.trim();
+      if (q.length < 2) {
+        cityDropdown.hidden = true;
+        return;
+      }
+      cityDebounce = window.setTimeout(async () => {
+        const results = await searchCities(q);
+        cityDropdown.innerHTML = '';
+        if (results.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'city-suggestion-empty';
+          empty.textContent = 'No matching cities found';
+          cityDropdown.appendChild(empty);
+        } else {
+          results.forEach((city) => {
+            const opt = document.createElement('button');
+            opt.type = 'button';
+            opt.className = 'city-suggestion-item';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = city.name;
+            const subSpan = document.createElement('span');
+            subSpan.className = 'city-suggestion-sub';
+            subSpan.textContent = [city.admin1, city.country].filter(Boolean).join(', ');
+            opt.append(nameSpan, subSpan);
+            opt.addEventListener('click', () => {
+              cityInput.value = city.name;
+              cityDropdown.hidden = true;
+              store.updateSettings({ weatherCity: city.name });
+            });
+            cityDropdown.appendChild(opt);
+          });
+        }
+        cityDropdown.hidden = false;
+      }, 240);
     });
-    cityRow.append(cityInput, citySaveBtn);
-    cityWrap.append(cityLabel, cityRow);
+
+    cityInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        cityDropdown.hidden = true;
+      }, 180);
+    });
+
+    cityWrap.append(cityLabel, cityInput, cityDropdown);
 
     // Toggles
     const toggles = document.createElement('div');

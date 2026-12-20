@@ -1,6 +1,6 @@
 import { UI_ICONS, createSvgIcon } from '../services/icons';
 import { store } from '../services/storage';
-import { describeWeatherCode, fetchWeather } from '../services/weather';
+import { describeWeatherCode, fetchWeather, searchCities } from '../services/weather';
 import type { WeatherData } from '../types';
 
 export class WeatherWidget {
@@ -69,44 +69,83 @@ export class WeatherWidget {
     const top = this.el.querySelector('.weather-top');
     if (!top) return;
 
-    const form = document.createElement('form');
-    form.className = 'weather-city-form';
+    const wrap = document.createElement('div');
+    wrap.className = 'weather-city-form city-autocomplete-wrap';
 
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'weather-city-input';
     input.value = this.currentCity;
-    input.placeholder = 'City name...';
+    input.placeholder = 'Search city...';
+    input.autocomplete = 'off';
 
-    form.appendChild(input);
-    top.replaceChildren(form);
+    const dropdown = document.createElement('div');
+    dropdown.className = 'city-suggestions';
+    dropdown.hidden = true;
+
+    wrap.append(input, dropdown);
+    top.replaceChildren(wrap);
     input.focus();
     input.select();
 
-    const finish = (submit: boolean) => {
+    const finish = (selectedCity?: string) => {
+      if (!this.editingCity) return;
       this.editingCity = false;
-      const nextCity = input.value.trim();
-      if (submit && nextCity && nextCity !== this.currentCity) {
-        store.updateSettings({ weatherCity: nextCity });
-        void this.load(nextCity, true);
+      dropdown.hidden = true;
+      if (selectedCity && selectedCity !== this.currentCity) {
+        store.updateSettings({ weatherCity: selectedCity });
+        void this.load(selectedCity, true);
       } else {
         void this.load(this.currentCity, false);
       }
     };
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      finish(true);
+    let debounce = 0;
+    input.addEventListener('input', () => {
+      clearTimeout(debounce);
+      const q = input.value.trim();
+      if (q.length < 2) {
+        dropdown.hidden = true;
+        return;
+      }
+      debounce = window.setTimeout(async () => {
+        const results = await searchCities(q);
+        dropdown.innerHTML = '';
+        if (results.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'city-suggestion-empty';
+          empty.textContent = 'No cities found';
+          dropdown.appendChild(empty);
+        } else {
+          results.forEach((city) => {
+            const opt = document.createElement('button');
+            opt.type = 'button';
+            opt.className = 'city-suggestion-item';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = city.name;
+            const subSpan = document.createElement('span');
+            subSpan.className = 'city-suggestion-sub';
+            subSpan.textContent = [city.admin1, city.country].filter(Boolean).join(', ');
+            opt.append(nameSpan, subSpan);
+            opt.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              finish(city.name);
+            });
+            dropdown.appendChild(opt);
+          });
+        }
+        dropdown.hidden = false;
+      }, 240);
     });
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        finish(false);
+        finish();
       }
     });
 
     input.addEventListener('blur', () => {
-      finish(false);
+      setTimeout(() => finish(), 160);
     });
   }
 

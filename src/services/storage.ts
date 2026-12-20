@@ -70,7 +70,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   wallpaperUrl: '',
   use24Hour: true,
   clockSize: 160,
-  weatherCity: 'Tulua',
+  weatherCity: 'Bogota',
   searchEngineId: 'google',
   openInNewTab: false,
   showPrompt: true,
