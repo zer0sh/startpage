@@ -60,6 +60,77 @@
   --forest-5: #080f17;
 }
 
+/* Predefined Color Palettes */
+:root[data-palette='catppuccin'] {
+  --bg: #1e1e2e;
+  --accent: #cba6f7;
+  --accent-soft: rgba(203, 166, 247, 0.16);
+  --accent-fg: #11111b;
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --track: #313244;
+  --surface: rgba(49, 50, 68, 0.78);
+  --surface-hover: rgba(69, 71, 90, 0.92);
+  --surface-solid: #313244;
+  --surface-border: rgba(203, 166, 247, 0.24);
+}
+
+:root[data-palette='nord'] {
+  --bg: #2e3440;
+  --accent: #88c0d0;
+  --accent-soft: rgba(136, 192, 208, 0.16);
+  --accent-fg: #2e3440;
+  --text: #eceff4;
+  --text-muted: #d8dee9;
+  --track: #3b4252;
+  --surface: rgba(59, 66, 82, 0.78);
+  --surface-hover: rgba(67, 76, 94, 0.92);
+  --surface-solid: #3b4252;
+  --surface-border: rgba(136, 192, 208, 0.24);
+}
+
+:root[data-palette='tokyo'] {
+  --bg: #1a1b26;
+  --accent: #7aa2f7;
+  --accent-soft: rgba(122, 162, 247, 0.16);
+  --accent-fg: #15161e;
+  --text: #c0caf5;
+  --text-muted: #9aa5ce;
+  --track: #24283b;
+  --surface: rgba(36, 40, 59, 0.78);
+  --surface-hover: rgba(41, 46, 66, 0.92);
+  --surface-solid: #24283b;
+  --surface-border: rgba(122, 162, 247, 0.24);
+}
+
+:root[data-palette='gruvbox'] {
+  --bg: #282828;
+  --accent: #fabd2f;
+  --accent-soft: rgba(250, 189, 47, 0.16);
+  --accent-fg: #1d2021;
+  --text: #ebdbb2;
+  --text-muted: #bdae93;
+  --track: #3c3836;
+  --surface: rgba(60, 56, 54, 0.78);
+  --surface-hover: rgba(80, 73, 69, 0.92);
+  --surface-solid: #3c3836;
+  --surface-border: rgba(250, 189, 47, 0.24);
+}
+
+:root[data-palette='rosepine'] {
+  --bg: #191724;
+  --accent: #ebbcba;
+  --accent-soft: rgba(235, 188, 186, 0.16);
+  --accent-fg: #191724;
+  --text: #e0def4;
+  --text-muted: #908caa;
+  --track: #26233a;
+  --surface: rgba(38, 35, 58, 0.78);
+  --surface-hover: rgba(49, 45, 74, 0.92);
+  --surface-solid: #26233a;
+  --surface-border: rgba(235, 188, 186, 0.24);
+}
+
 *,
 *::before,
 *::after {
@@ -856,6 +927,30 @@ select {
   white-space: nowrap;
 }
 
+/* Square Bookmark Cards */
+.bookmarks-dock.is-square-cards .bookmarks-list {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.bookmarks-dock.is-square-cards .bm-item {
+  aspect-ratio: 1;
+}
+
+.bookmarks-dock.is-square-cards .bm-link {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 10px 6px;
+  height: 100%;
+  font-size: 0.75rem;
+}
+
+.bookmarks-dock.is-square-cards .bm-title {
+  width: 100%;
+}
+
 .bm-edit-btn {
   position: absolute;
   top: 4px;
@@ -1331,6 +1426,65 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
 .color-picker-input::-webkit-color-swatch {
   border: none;
   border-radius: var(--radius-pill);
+}
+
+.color-hex-input {
+  width: 82px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.color-hex-input:focus {
+  border-color: var(--accent);
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.palette-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.palette-chip:hover {
+  border-color: var(--accent);
+}
+
+.palette-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.palette-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.palette-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .segmented-tabs-wrap {

@@ -10,9 +10,9 @@ import { SettingsModal } from './components/SettingsModal';
 import { WeatherWidget } from './components/WeatherWidget';
 import { UI_ICONS, createSvgIcon } from './services/icons';
 import { store } from './services/storage';
-import type { BackgroundStyle, FontPreset, ThemeMode } from './types';
+import type { BackgroundStyle, ColorPaletteId, FontPreset, ThemeMode } from './types';
 
-function applyTheme(mode: ThemeMode, bgStyle: BackgroundStyle): void {
+function applyTheme(mode: ThemeMode, bgStyle: BackgroundStyle, palette: ColorPaletteId): void {
   let resolved: 'light' | 'dark' = 'light';
   if (bgStyle === 'starry' || mode === 'dark') {
     resolved = 'dark';
@@ -21,6 +21,7 @@ function applyTheme(mode: ThemeMode, bgStyle: BackgroundStyle): void {
   }
   document.documentElement.dataset.theme = resolved;
   document.documentElement.dataset.bgStyle = bgStyle;
+  document.documentElement.dataset.palette = palette;
 }
 
 function applyFontPreset(preset: FontPreset): void {
@@ -124,7 +125,7 @@ function bootstrap(): void {
 
   const syncSettings = () => {
     const { settings } = store.getState();
-    applyTheme(settings.theme, settings.backgroundStyle);
+    applyTheme(settings.theme, settings.backgroundStyle, settings.colorPalette);
     applyFontPreset(settings.fontPreset);
     applyAccentColor(settings.accentColor);
     clockHero.configure(settings.use24Hour, settings.showPrompt, settings.clockSize);
@@ -137,9 +138,9 @@ function bootstrap(): void {
   store.subscribe(syncSettings);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const { theme, backgroundStyle } = store.getState().settings;
+    const { theme, backgroundStyle, colorPalette } = store.getState().settings;
     if (theme === 'system') {
-      applyTheme('system', backgroundStyle);
+      applyTheme('system', backgroundStyle, colorPalette);
     }
   });
 }

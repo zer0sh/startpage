@@ -2,7 +2,28 @@ import { pullFromGist, pushToGist } from '../services/gistSync';
 import { UI_ICONS, createSvgIcon } from '../services/icons';
 import { store } from '../services/storage';
 import { searchCities } from '../services/weather';
-import type { BackgroundStyle, FontPreset, ThemeMode } from '../types';
+import type {
+  BackgroundStyle,
+  BookmarkLayout,
+  ColorPaletteId,
+  FontPreset,
+  ThemeMode,
+} from '../types';
+
+const PALETTE_PRESETS: {
+  id: ColorPaletteId;
+  name: string;
+  bg: string;
+  surface: string;
+  accent: string;
+}[] = [
+  { id: 'default', name: 'Hypr Default', bg: '#131313', surface: '#1f1f1f', accent: '#3fa5dc' },
+  { id: 'catppuccin', name: 'Catppuccin', bg: '#1e1e2e', surface: '#313244', accent: '#cba6f7' },
+  { id: 'nord', name: 'Nord', bg: '#2e3440', surface: '#3b4252', accent: '#88c0d0' },
+  { id: 'tokyo', name: 'Tokyo Night', bg: '#1a1b26', surface: '#24283b', accent: '#7aa2f7' },
+  { id: 'gruvbox', name: 'Gruvbox', bg: '#282828', surface: '#3c3836', accent: '#fabd2f' },
+  { id: 'rosepine', name: 'Rosé Pine', bg: '#191724', surface: '#26233a', accent: '#ebbcba' },
+];
 
 const COLOR_PRESETS: { name: string; hex: string }[] = [
   { name: 'Ocean Teal', hex: '#0b4c6f' },
@@ -86,7 +107,42 @@ export class SettingsModal {
     });
     themeGroup.append(themeLabel, themeTabs);
 
-    // Accent color presets + custom color picker
+    // Predefined Color Palettes
+    const paletteGroup = document.createElement('div');
+    paletteGroup.className = 'settings-section';
+    const paletteLabel = document.createElement('span');
+    paletteLabel.className = 'form-label';
+    paletteLabel.textContent = 'Color Palette';
+    const paletteGrid = document.createElement('div');
+    paletteGrid.className = 'palette-grid';
+
+    PALETTE_PRESETS.forEach((p) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className =
+        settings.colorPalette === p.id ? 'palette-chip is-active' : 'palette-chip';
+      chip.addEventListener('click', () => {
+        store.updateSettings({ colorPalette: p.id });
+        this.render();
+      });
+
+      const dots = document.createElement('span');
+      dots.className = 'palette-dots';
+      [p.bg, p.surface, p.accent].forEach((col) => {
+        const dot = document.createElement('span');
+        dot.className = 'palette-dot';
+        dot.style.backgroundColor = col;
+        dots.appendChild(dot);
+      });
+
+      const name = document.createElement('span');
+      name.textContent = p.name;
+      chip.append(dots, name);
+      paletteGrid.appendChild(chip);
+    });
+    paletteGroup.append(paletteLabel, paletteGrid);
+
+    // Accent color presets + custom color picker + manual hex input
     const colorGroup = document.createElement('div');
     colorGroup.className = 'settings-section';
     const colorHeader = document.createElement('div');
@@ -136,9 +192,26 @@ export class SettingsModal {
     colorInput.value = settings.accentColor || '#3fa5dc';
     colorInput.addEventListener('input', () => {
       colorHex.textContent = colorInput.value.toUpperCase();
+      hexManualInput.value = colorInput.value.toUpperCase();
       store.updateSettings({ accentColor: colorInput.value });
     });
-    swatchRow.appendChild(colorInput);
+
+    const hexManualInput = document.createElement('input');
+    hexManualInput.type = 'text';
+    hexManualInput.className = 'color-hex-input';
+    hexManualInput.placeholder = '#3FA5DC';
+    hexManualInput.maxLength = 7;
+    hexManualInput.value = settings.accentColor ? settings.accentColor.toUpperCase() : '';
+    hexManualInput.addEventListener('input', () => {
+      const val = hexManualInput.value.trim();
+      if (/^#[0-9a-f]{6}$/i.test(val)) {
+        colorInput.value = val;
+        colorHex.textContent = val.toUpperCase();
+        store.updateSettings({ accentColor: val });
+      }
+    });
+
+    swatchRow.append(colorInput, hexManualInput);
 
     colorGroup.append(colorHeader, swatchRow);
 
@@ -167,6 +240,31 @@ export class SettingsModal {
       fontTabs.appendChild(btn);
     });
     fontGroup.append(fontLabel, fontTabs);
+
+    // Bookmark card layout selector
+    const bmLayoutGroup = document.createElement('div');
+    bmLayoutGroup.className = 'settings-section';
+    const bmLayoutLabel = document.createElement('span');
+    bmLayoutLabel.className = 'form-label';
+    bmLayoutLabel.textContent = 'Bookmark Cards';
+    const bmLayoutTabs = document.createElement('div');
+    bmLayoutTabs.className = 'segmented-tabs';
+    const layouts: { id: BookmarkLayout; label: string }[] = [
+      { id: 'compact', label: 'Compact Row' },
+      { id: 'square', label: 'Square Cards' },
+    ];
+    layouts.forEach((l) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = settings.bookmarkLayout === l.id ? 'is-active' : '';
+      btn.textContent = l.label;
+      btn.addEventListener('click', () => {
+        store.updateSettings({ bookmarkLayout: l.id });
+        this.render();
+      });
+      bmLayoutTabs.appendChild(btn);
+    });
+    bmLayoutGroup.append(bmLayoutLabel, bmLayoutTabs);
 
     // Background style selector
     const bgGroup = document.createElement('div');
@@ -476,8 +574,10 @@ export class SettingsModal {
 
     body.append(
       themeGroup,
+      paletteGroup,
       colorGroup,
       fontGroup,
+      bmLayoutGroup,
       bgGroup,
       sizeGroup,
       cityWrap,

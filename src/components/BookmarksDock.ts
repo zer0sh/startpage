@@ -27,6 +27,7 @@ export class BookmarksDock {
 
     this.el.innerHTML = '';
     this.el.classList.toggle('is-edit-mode', this.editMode);
+    this.el.classList.toggle('is-square-cards', settings.bookmarkLayout === 'square');
 
     // Subtle toolbar
     const toolbar = document.createElement('div');
@@ -249,7 +250,8 @@ export class BookmarksDock {
       link.rel = 'noopener noreferrer';
     }
 
-    const iconEl = createBookmarkIconElement(bm.icon, bm.url, bm.title, 18);
+    const isSquare = store.getState().settings.bookmarkLayout === 'square';
+    const iconEl = createBookmarkIconElement(bm.icon, bm.url, bm.title, isSquare ? 26 : 18);
     const titleEl = document.createElement('span');
     titleEl.className = 'bm-title';
     titleEl.textContent = bm.title;

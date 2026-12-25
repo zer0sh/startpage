@@ -64,7 +64,9 @@ export const DEFAULT_WIDGET_OFFSETS: Record<WidgetId, WidgetOffset> = {
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
+  colorPalette: 'default',
   accentColor: '',
+  bookmarkLayout: 'compact',
   fontPreset: 'rounded',
   backgroundStyle: 'starry',
   wallpaperUrl: '',

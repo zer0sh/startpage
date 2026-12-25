@@ -1,5 +1,15 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type BookmarkLayout = 'compact' | 'square';
+
+export type ColorPaletteId =
+  | 'default'
+  | 'catppuccin'
+  | 'nord'
+  | 'tokyo'
+  | 'gruvbox'
+  | 'rosepine';
+
 export type FontPreset = 'rounded' | 'geometric' | 'mono';
 
 export type BackgroundStyle = 'mountains' | 'starry' | 'gradient' | 'clean' | 'wallpaper';
@@ -50,7 +60,9 @@ export interface WidgetOffset {
 
 export interface AppSettings {
   theme: ThemeMode;
+  colorPalette: ColorPaletteId;
   accentColor: string;
+  bookmarkLayout: BookmarkLayout;
   fontPreset: FontPreset;
   backgroundStyle: BackgroundStyle;
   wallpaperUrl: string;
