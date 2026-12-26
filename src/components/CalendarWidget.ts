@@ -52,6 +52,20 @@ export class CalendarWidget {
     const header = document.createElement('div');
     header.className = 'cal-header';
 
+    const miniPill = document.createElement('button');
+    miniPill.type = 'button';
+    miniPill.className = 'cal-mini-pill';
+    miniPill.textContent = today.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+    miniPill.title = 'Toggle full calendar';
+    miniPill.addEventListener('click', () => {
+      this.el.classList.toggle('is-mini-expanded');
+    });
+    this.el.appendChild(miniPill);
+
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'cal-nav-btn';

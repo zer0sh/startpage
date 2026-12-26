@@ -266,6 +266,8 @@ select {
   position: relative;
   z-index: 1;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   padding: 28px 36px 36px;
@@ -275,15 +277,31 @@ select {
 
 .top-bar {
   display: grid;
-  grid-template-columns: 260px 1fr 260px;
+  grid-template-columns: 240px minmax(0, 1fr) 240px;
   align-items: start;
-  gap: 24px;
+  gap: 20px;
 }
 
 /* Calendar Widget */
 .calendar-widget {
   width: 240px;
   user-select: none;
+}
+
+.cal-mini-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
 }
 
 .cal-header {
@@ -358,6 +376,7 @@ select {
 
 /* Center Hero: Clock + Search */
 .hero-column {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1648,13 +1667,50 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
   }
 
   .top-bar {
-    grid-template-columns: 220px 1fr 220px;
+    grid-template-columns: 210px minmax(0, 1fr) 210px;
     gap: 16px;
   }
 
   .calendar-widget,
   .weather-widget {
-    width: 215px;
+    width: 210px;
+  }
+}
+
+@media (max-width: 1080px), (max-height: 820px) {
+  .movable-widget {
+    transform: none !important;
+  }
+
+  .hero-column {
+    padding-top: 8px;
+  }
+
+  .calendar-widget {
+    width: auto;
+  }
+
+  .cal-mini-pill {
+    display: inline-flex;
+  }
+
+  .calendar-widget:not(.is-mini-expanded) .cal-header,
+  .calendar-widget:not(.is-mini-expanded) .cal-grid {
+    display: none;
+  }
+
+  .calendar-widget.is-mini-expanded {
+    width: 230px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    border: 1.5px solid var(--surface-border);
+    box-shadow: var(--shadow);
+  }
+
+  .calendar-widget.is-mini-expanded .cal-mini-pill {
+    margin-bottom: 10px;
   }
 }
 
