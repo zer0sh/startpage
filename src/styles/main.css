@@ -1741,6 +1741,13 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
     width: min(280px, 100%);
   }
 
+  .calendar-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+  }
+
   .groups-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
