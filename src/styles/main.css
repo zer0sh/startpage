@@ -1642,24 +1642,98 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
 }
 
 /* Responsive */
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .app-shell {
-    padding: 20px 18px 28px;
+    padding: 24px 24px 32px;
   }
 
   .top-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: 220px 1fr 220px;
+    gap: 16px;
+  }
+
+  .calendar-widget,
+  .weather-widget {
+    width: 215px;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    padding: 20px 18px 80px;
+  }
+
+  .movable-widget {
+    transform: none !important;
+  }
+
+  .top-bar {
+    grid-template-columns: 1fr 1fr;
     justify-items: center;
+    gap: 20px;
+  }
+
+  .hero-column {
+    grid-column: 1 / -1;
+    order: -1;
+    padding-top: 8px;
   }
 
   .calendar-widget,
   .weather-widget {
     justify-self: center;
-    width: min(320px, 100%);
+    width: min(280px, 100%);
   }
 
-  .hero-column {
-    order: -1;
-    padding-top: 8px;
+  .groups-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 16px 14px 84px;
+  }
+
+  .top-bar {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .calendar-widget,
+  .weather-widget {
+    width: min(340px, 100%);
+  }
+
+  .search-spotlight.is-expanded .search-pill,
+  .search-results-dropdown {
+    width: calc(100vw - 28px);
+  }
+
+  .groups-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bookmarks-dock.is-square-cards .bookmarks-list {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+  }
+
+  .layout-edit-banner {
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+
+  .modal-card {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .palette-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -53,7 +53,7 @@ export class ClockHero {
   configure(use24Hour: boolean, showPrompt: boolean, clockSize: number): void {
     this.use24Hour = use24Hour;
     this.showPrompt = showPrompt;
-    this.clockDisplayEl.style.fontSize = `min(${clockSize}px, 28vw)`;
+    this.clockDisplayEl.style.fontSize = `min(${clockSize}px, 24vw)`;
     this.promptEl.style.display = showPrompt ? '' : 'none';
     this.update();
   }
