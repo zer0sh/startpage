@@ -44,6 +44,7 @@ function applyAccentColor(hex: string): void {
     rootStyle.removeProperty('--accent');
     rootStyle.removeProperty('--accent-soft');
     rootStyle.removeProperty('--accent-fg');
+    rootStyle.removeProperty('--surface-border');
     return;
   }
 
@@ -53,8 +54,9 @@ function applyAccentColor(hex: string): void {
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
   rootStyle.setProperty('--accent', hex);
-  rootStyle.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
+  rootStyle.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.16)`);
   rootStyle.setProperty('--accent-fg', luminance > 0.62 ? '#0b141a' : '#ffffff');
+  rootStyle.setProperty('--surface-border', `rgba(${r}, ${g}, ${b}, 0.24)`);
 }
 
 function bootstrap(): void {

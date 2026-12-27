@@ -168,6 +168,10 @@
   --star-color: #faf4ed;
 }
 
+:root[data-bg-style='starry'] {
+  --bg: var(--bg-starry, #060911);
+}
+
 *,
 *::before,
 *::after {
@@ -1188,6 +1192,8 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
   width: min(460px, 100%);
   max-height: 90vh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-border) transparent;
   background: var(--surface-solid);
   border: 1.5px solid var(--surface-border);
   border-radius: var(--radius-lg);
@@ -1301,8 +1307,7 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
 }
 
 .segmented-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-sm);
@@ -1311,6 +1316,7 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
 }
 
 .segmented-tabs button {
+  flex: 1;
   padding: 7px 8px;
   border: none;
   background: transparent;
