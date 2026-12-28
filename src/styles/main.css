@@ -1697,7 +1697,7 @@ body.is-layout-editing .movable-widget.is-widget-dragging {
   }
 }
 
-@media (max-width: 1080px), (max-height: 820px) {
+@media (max-width: 1080px), (max-height: 640px) {
   .movable-widget {
     transform: none !important;
   }
